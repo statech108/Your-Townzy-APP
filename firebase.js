@@ -1,2 +1,0 @@
-// This file has been intentionally emptied as part of the transition from Firebase to Twilio + Supabase
-// The Firebase implementation has been replaced with Twilio for phone verification and Supabase for authentication
