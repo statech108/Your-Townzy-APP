@@ -1,8 +1,10 @@
-import dotenv from 'dotenv';
-dotenv.config();
+// Note: Using environment variables directly in React Native requires a different approach
+// than Node.js dotenv. Since this is a simulation, we're not actually using these credentials.
+// If real Twilio integration is needed, use react-native-dotenv or expo-constants.
 
-const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID;
-const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN;
+// Placeholder for Twilio credentials (not used in the current simulation)
+const TWILIO_ACCOUNT_SID = 'TWILIO_ACCOUNT_SID_PLACEHOLDER';
+const TWILIO_AUTH_TOKEN = 'TWILIO_AUTH_TOKEN_PLACEHOLDER';
 
 // Function to send OTP via Twilio
 export const sendOTP = async (phoneNumber) => {
