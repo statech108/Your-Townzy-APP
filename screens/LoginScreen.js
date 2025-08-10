@@ -8,29 +8,30 @@ import {
   Alert,
   Platform
 } from 'react-native';
-import { sendOTP, verifyOTP } from '../twilio';
+import { sendEmailOTP, verifyEmailOTP } from '../email';
 import { supabase } from '../supabase';
 import AppIcon from '../components/AppIcon';
 
 export default function LoginScreen({ navigation }) {
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [showOtpInput, setShowOtpInput] = useState(false);
   const [loading, setLoading] = useState(false);
   const [generatedOtp, setGeneratedOtp] = useState(null);
 
   const handleSendOtp = async () => {
-    if (phoneNumber.length !== 10) {
-      Alert.alert('Error', 'Please enter a valid 10-digit phone number');
+    // Simple email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      Alert.alert('Error', 'Please enter a valid email address');
       return;
     }
 
     try {
       setLoading(true);
-      const formattedPhone = `+91${phoneNumber}`;
       
-      // Send OTP via Twilio
-      const result = await sendOTP(formattedPhone);
+      // Send OTP via Email
+      const result = await sendEmailOTP(email);
       
       if (result.success) {
         setGeneratedOtp(result.otp);
@@ -56,15 +57,14 @@ export default function LoginScreen({ navigation }) {
     try {
       setLoading(true);
       
-      // Verify OTP via Twilio
-      const formattedPhone = `+91${phoneNumber}`;
-      const result = await verifyOTP(formattedPhone, otp, generatedOtp);
+      // Verify OTP via Email
+      const result = await verifyEmailOTP(email, otp, generatedOtp);
       
       if (result.success) {
         try {
           // Try to sign in with Supabase
           const { data, error } = await supabase.auth.signInWithPassword({
-            phone: formattedPhone,
+            email: email,
             password: otp // Using OTP as password for simplicity
           });
           
@@ -73,7 +73,7 @@ export default function LoginScreen({ navigation }) {
             if (error.message.includes("Invalid login credentials")) {
               // Try to create a new user
               const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-                phone: formattedPhone,
+                email: email,
                 password: otp // Using OTP as password for simplicity
               });
               
@@ -117,19 +117,16 @@ export default function LoginScreen({ navigation }) {
     <View style={styles.container}>
       <AppIcon />
       <View style={styles.formContainer}>
-        <Text style={styles.label}>Enter your mobile number</Text>
-        <View style={styles.phoneInputContainer}>
-          <Text style={styles.countryCode}>+91</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Phone Number"
-            keyboardType="number-pad"
-            maxLength={10}
-            value={phoneNumber}
-            onChangeText={setPhoneNumber}
-            editable={!loading && !showOtpInput}
-          />
-        </View>
+        <Text style={styles.label}>Enter your email address</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Email Address"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
+          editable={!loading && !showOtpInput}
+        />
 
         {showOtpInput && (
           <View>
@@ -176,24 +173,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: '#333',
   },
-  phoneInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  countryCode: {
-    fontSize: 16,
-    marginRight: 8,
-    color: '#333',
-  },
   input: {
-    flex: 1,
     height: 50,
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 8,
     paddingHorizontal: 16,
     fontSize: 16,
+    marginBottom: 20,
   },
   otpInput: {
     height: 50,
